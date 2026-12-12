@@ -1,0 +1,78 @@
+:root {
+  /* Base Elementor Dark Booth Theme */
+  --bg-app: #111317;
+  --bg-sidebar: #1b1e23;
+  --bg-panel: #22262c;
+  --bg-card: #262a31;
+  --bg-card-hover: #2c313a;
+  --bg-input: #15181c;
+
+  --border-subtle: #313640;
+  --border-strong: #414854;
+
+  --text-primary: #f1f3f5;
+  --text-secondary: #a1a9b6;
+  --text-muted: #6c7584;
+
+  /* Acento Elementor Moderno */
+  --accent-primary: #e02b6c;
+  --accent-primary-hover: #f0387a;
+  --accent-soft: rgba(224, 43, 108, 0.16);
+
+  /* Cores por Categoria de Bloco */
+  --color-yt-music: #10b981;
+  --color-yt-hymn: #3b82f6;
+  --color-yt-provai: #f59e0b;
+  --color-yt-video: #8b5cf6;
+  --color-slide-prayer: #06b6d4;
+  --color-slide-message: #ef4444;
+  --color-slide-notice: #f97316;
+  --color-slide-lyrics: #14b8a6;
+
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+
+/* Scrollbar discreta */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #353a45;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #484f5e;
+}
+
+.hidden {
+  display: none !important;
+}
