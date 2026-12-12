@@ -1,8 +1,0 @@
-PASTA DE VÍDEOS LOCAIS
-
-Os vídeos escolhidos no bloco “Vídeo Local” são copiados automaticamente para esta pasta.
-Não apague nem renomeie esses arquivos manualmente, pois as programações salvas apontam para eles.
-
-Ao fazer backup do sistema ou transferi-lo para outro computador, copie esta pasta junto com os arquivos do sistema.
-
-Formatos aceitos: MP4, M4V, WebM, OGV e MOV. Para maior compatibilidade com navegadores e projetores, prefira MP4 com vídeo H.264 e áudio AAC.
