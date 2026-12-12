@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CultoBuilder — Projetor (Monitor 2)</title>
+  <link rel="stylesheet" href="./css/projector.css" />
+</head>
+<body>
+  <div id="projector-root" class="projector-root">
+    <!-- CAMADA 1: YOUTUBE PLAYER -->
+    <div id="proj-youtube-layer" class="proj-layer proj-youtube-layer">
+      <div id="yt-player"></div>
+      <!-- Escudo transparente para evitar pausas acidentais com mouse no telão -->
+      <div class="yt-click-shield"></div>
+    </div>
+
+    <!-- CAMADA DE VÍDEO LOCAL -->
+    <div id="proj-local-video-layer" class="proj-layer proj-local-video-layer">
+      <video id="proj-local-video" playsinline preload="auto"></video>
+    </div>
+
+    <!-- CAMADA 2: SLIDES E LETRAS (BUFFER DUPLO A/B PARA TRANSIÇÕES SUAVES) -->
+    <div id="proj-slide-layer" class="proj-layer proj-slide-layer visible">
+      <div id="proj-slide-overlay" class="proj-slide-overlay"></div>
+
+      <div id="proj-slide-slot-a" class="proj-slide-slot is-active font-medium">
+        <div class="proj-slide-content">
+          <h1 class="proj-heading">Sejam Bem-vindos</h1>
+          <p class="proj-subheading">Aguardando transmissão do operador...</p>
+          <div class="proj-body"></div>
+          <div class="proj-lyrics-text"></div>
+        </div>
+      </div>
+
+      <div id="proj-slide-slot-b" class="proj-slide-slot font-medium">
+        <div class="proj-slide-content">
+          <h1 class="proj-heading"></h1>
+          <p class="proj-subheading"></p>
+          <div class="proj-body"></div>
+          <div class="proj-lyrics-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMADA 3: TELA PRETA (BLACKOUT) -->
+    <div id="proj-blackout-layer" class="proj-layer proj-blackout-layer"></div>
+
+    <!-- CAMADA 4: ATIVAÇÃO DE ÁUDIO E TELA CHEIA -->
+    <div id="proj-activation-overlay" class="proj-activation-overlay">
+      <div class="activation-card">
+        <div class="activation-badge">Monitor 2 — Projetor</div>
+        <h2>Tela de Projeção Pronta</h2>
+        <ol class="activation-steps">
+          <li>Arraste esta janela para a tela do <strong>Projetor</strong>.</li>
+          <li>Clique no botão abaixo para liberar o <strong>áudio dos vídeos</strong> e entrar em <strong>Tela Cheia</strong>.</li>
+        </ol>
+        <button id="btn-activate-projector" class="activation-btn">
+          Ativar Áudio e Tela Cheia
+        </button>
+        <button id="btn-activate-audio-only" class="activation-link">
+          Continuar em janela (apenas liberar áudio — ideal para testes)
+        </button>
+      </div>
+    </div>
+
+    <!-- BOTÃO DISCRETO SE SAIR DA TELA CHEIA COM ESC -->
+    <button id="btn-reenter-fullscreen" class="corner-fs-btn hidden" title="Voltar para Tela Cheia">
+      Tela Cheia
+    </button>
+  </div>
+
+  <!-- YouTube IFrame Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script type="module" src="./js/projector.js"></script>
+</body>
+</html>

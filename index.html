@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CultoBuilder — Construtor de Programação</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/builder.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-badge">
+            <i data-lucide="sparkles"></i>
+          </span>
+          <span class="brand-name">CultoBuilder</span>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="schedule-meta-inputs">
+          <input
+            type="text"
+            id="schedule-title"
+            class="meta-title-input"
+            value="Culto de Sábado"
+            placeholder="Nome da programação..."
+            title="Nome da programação"
+          />
+          <select id="schedule-type" class="meta-select" title="Tipo de culto">
+            <option value="Culto Divino">Culto Divino</option>
+            <option value="Culto de Quarta">Culto de Quarta</option>
+            <option value="Culto Jovem">Culto Jovem</option>
+            <option value="Escola Sabatina">Escola Sabatina</option>
+            <option value="Programa Especial">Programa Especial</option>
+          </select>
+        </div>
+
+        <div class="time-pill" title="Horário de início do culto">
+          <i data-lucide="clock"></i>
+          <span>Início:</span>
+          <input type="time" id="schedule-start-time" value="09:00" />
+          <span class="time-arrow">→</span>
+          <span class="time-end-label">Fim: <strong id="schedule-end-time">09:00</strong></span>
+        </div>
+
+        <span id="autosave-status" class="autosave-pill" title="Salvamento automático no navegador">
+          <i data-lucide="check-circle-2"></i>
+          <span>Salvo</span>
+        </span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-open-templates" class="btn btn-ghost" title="Salvar ou carregar modelos por tipo de culto">
+          <i data-lucide="folder-open"></i>
+          <span>Modelos</span>
+        </button>
+        <button id="btn-import-json" class="btn btn-ghost" title="Importar arquivo JSON">
+          <i data-lucide="upload"></i>
+          <span>Importar</span>
+        </button>
+        <button id="btn-export-json" class="btn btn-ghost" title="Exportar programação JSON">
+          <i data-lucide="download"></i>
+          <span>Exportar</span>
+        </button>
+        <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" />
+
+        <div class="divider-v"></div>
+
+        <span id="projector-status-pill" class="projector-status-pill">
+          <span class="status-dot"></span>
+          <span>Projetor Fechado</span>
+        </span>
+
+        <button id="btn-open-projector" class="btn btn-secondary" title="Abrir janela para o 2º monitor">
+          <i data-lucide="monitor"></i>
+          <span>Abrir Projetor</span>
+        </button>
+        <button id="btn-toggle-live-mode" class="btn btn-primary" title="Travar edição e operar culto">
+          <i data-lucide="radio"></i>
+          <span>Modo Ao Vivo</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CORPO PRINCIPAL (3 COLUNAS ESTILO ELEMENTOR / 2 COLUNAS NO MODO AO VIVO) -->
+    <main class="workspace">
+      <!-- COLUNA ESQUERDA: PAINEL ELEMENTOR (WIDGETS / INSPETOR) -->
+      <aside class="sidebar-left">
+        <div class="sidebar-header">
+          <button id="btn-show-widgets" class="sidebar-header-btn active" title="Lista de Blocos">
+            <i data-lucide="layout-grid"></i>
+            <span>Blocos</span>
+          </button>
+          <div id="inspector-header-bar" class="inspector-header-bar hidden">
+            <button id="btn-back-widgets" class="icon-btn" title="Voltar para Blocos">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <span id="inspector-block-title" class="inspector-header-title">Editar Bloco</span>
+            <button id="btn-add-from-inspector" class="icon-btn" title="Adicionar novo bloco">
+              <i data-lucide="layout-grid"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODO 1: PALETA DE WIDGETS -->
+        <div id="panel-widgets" class="panel-widgets">
+          <div class="widget-search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="widget-search" placeholder="Buscar bloco..." />
+          </div>
+
+          <div class="widget-section">
+            <div class="widget-section-title">Vídeos (YouTube)</div>
+            <div id="widgets-youtube" class="widgets-grid"></div>
+          </div>
+
+          <div class="widget-section">
+            <div class="widget-section-title">Vídeos do Computador</div>
+            <div id="widgets-local" class="widgets-grid"></div>
+          </div>
+
+          <div class="widget-section">
+            <div class="widget-section-title">Momentos e Telas</div>
+            <div id="widgets-slides" class="widgets-grid"></div>
+          </div>
+
+          <div class="sidebar-tip">
+            <i data-lucide="info"></i>
+            <span>Arraste um bloco para o roteiro ao lado ou <strong>clique</strong> nele para adicionar ao final.</span>
+          </div>
+        </div>
+
+        <!-- MODO 2: INSPETOR DO BLOCO SELECIONADO -->
+        <div id="panel-inspector" class="panel-inspector hidden">
+          <div class="inspector-tabs">
+            <button class="inspector-tab active" data-tab="content">
+              <i data-lucide="sliders"></i>
+              <span>Conteúdo</span>
+            </button>
+            <button class="inspector-tab" data-tab="style">
+              <i data-lucide="palette"></i>
+              <span>Estilo</span>
+            </button>
+            <button class="inspector-tab" data-tab="advanced">
+              <i data-lucide="timer"></i>
+              <span>Tempo</span>
+            </button>
+          </div>
+
+          <div id="inspector-body" class="inspector-body"></div>
+        </div>
+      </aside>
+
+      <!-- COLUNA CENTRAL: CANVAS DO ROTEIRO -->
+      <section class="canvas-area">
+        <div class="canvas-toolbar">
+          <div class="canvas-stats">
+            <span class="stat-chip">
+              <strong id="stat-total-blocks">0</strong> blocos
+            </span>
+            <span class="stat-chip">
+              Duração total: <strong id="stat-total-duration">0 min</strong>
+            </span>
+            <span id="live-instruction-chip" class="stat-chip live-chip hidden">
+              Clique duas vezes ou em <strong>"Projetar"</strong> para enviar ao telão
+            </span>
+          </div>
+          <div class="canvas-actions" id="builder-canvas-actions">
+            <button id="btn-load-example" class="btn btn-sm btn-ghost">
+              <i data-lucide="sparkles"></i>
+              <span>Carregar Exemplo</span>
+            </button>
+            <button id="btn-clear-canvas" class="btn btn-sm btn-ghost-danger">
+              <i data-lucide="trash-2"></i>
+              <span>Limpar Tudo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-scroll">
+          <div class="canvas-stage">
+            <div id="schedule-canvas" class="schedule-canvas"></div>
+
+            <div id="empty-state" class="empty-state">
+              <div class="empty-icon">
+                <i data-lucide="plus"></i>
+              </div>
+              <h3>Sua programação está vazia</h3>
+              <p>Arraste blocos da barra à esquerda para cá, clique em um bloco, ou carregue um Modelo pronto lá em cima.</p>
+              <button id="btn-empty-example" class="btn btn-primary btn-sm">
+                <i data-lucide="sparkles"></i>
+                <span>Carregar Culto de Exemplo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUNA DIREITA: PRÉVIA 16:9 (EDIÇÃO) OU CONSOLE AO VIVO (CULTO) -->
+      <aside class="sidebar-right">
+        <!-- PAINEL A: PRÉVIA DO MODO EDIÇÃO -->
+        <div id="builder-preview-pane" class="pane-fill">
+          <div class="preview-header">
+            <div class="preview-title-wrap">
+              <i data-lucide="eye"></i>
+              <span>Prévia do Projetor (16:9)</span>
+            </div>
+            <span id="preview-badge" class="preview-badge">Nenhum bloco</span>
+          </div>
+
+          <div class="preview-stage-wrapper">
+            <div id="mini-preview" class="mini-preview">
+              <div class="mini-preview-empty">
+                <i data-lucide="monitor"></i>
+                <span>Selecione um bloco no roteiro para visualizar como ele ficará no telão.</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="preview-meta" class="preview-meta hidden">
+            <div class="preview-meta-row">
+              <span>Horário previsto:</span>
+              <strong id="preview-time-range">--:-- → --:--</strong>
+            </div>
+            <div class="preview-meta-row">
+              <span>Duração:</span>
+              <strong id="preview-duration">0 min</strong>
+            </div>
+            <div id="preview-notes-box" class="preview-notes-box hidden">
+              <div class="preview-notes-label">Notas do Operador:</div>
+              <p id="preview-notes-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAINEL B: CONSOLE AO VIVO -->
+        <div id="live-console-pane" class="pane-fill hidden">
+          <div class="live-console-header">
+            <span id="live-proj-status-badge" class="projector-status-pill">
+              <span class="status-dot"></span>
+              <span>Monitor 2 Desconectado</span>
+            </span>
+            <button id="btn-live-open-proj" class="btn btn-secondary btn-sm">
+              <i data-lucide="monitor"></i>
+              <span>Abrir Projetor</span>
+            </button>
+          </div>
+
+          <div id="live-audio-warning" class="live-audio-warning hidden">
+            <i data-lucide="volume-2"></i>
+            <span>Clique em <strong>"Ativar Áudio e Tela Cheia"</strong> lá na janela do Projetor (Monitor 2).</span>
+          </div>
+
+          <!-- Botões de Emergência / Descanso -->
+          <div class="live-emergency-grid">
+            <button id="btn-emergency-blackout" class="emergency-btn">
+              <i data-lucide="eye-off"></i>
+              <span>Tela Preta (B)</span>
+            </button>
+            <button id="btn-emergency-idle" class="emergency-btn">
+              <i data-lucide="tv"></i>
+              <span>Descanso (D)</span>
+            </button>
+            <button id="btn-config-idle" class="icon-btn" title="Configurar Tela de Descanso">
+              <i data-lucide="sliders"></i>
+            </button>
+          </div>
+
+          <!-- Espelho NO AR -->
+          <div class="live-mirror-section">
+            <div class="live-mirror-label">
+              <span class="live-dot-pulse"></span>
+              <span id="live-on-air-title">Tela de Descanso</span>
+            </div>
+            <div id="live-mirror" class="mini-preview"></div>
+          </div>
+
+          <!-- Controles Remotos de Vídeo (YouTube / Local) -->
+          <div id="live-yt-controls" class="live-yt-controls hidden">
+            <div id="yt-error-banner" class="yt-error-banner hidden"></div>
+
+            <div class="yt-progress-row">
+              <span id="yt-time-current">00:00</span>
+              <input type="range" id="yt-seek-slider" class="range-input" min="0" max="100" value="0" />
+              <span id="yt-time-total">00:00</span>
+            </div>
+
+            <div class="yt-controls-row">
+              <button id="btn-yt-playpause" class="btn btn-primary btn-sm">
+                <i data-lucide="play"></i>
+                <span>Reproduzir</span>
+              </button>
+              <button id="btn-yt-restart" class="btn btn-secondary btn-sm" title="Reiniciar do início">
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+
+              <div class="yt-volume-wrap">
+                <button id="btn-yt-mute" class="icon-btn" title="Mudo">
+                  <i data-lucide="volume-2"></i>
+                </button>
+                <input type="range" id="yt-volume-slider" class="range-input" min="0" max="100" value="100" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles Ao Vivo de Letras Personalizadas -->
+          <div id="live-lyrics-controls" class="live-lyrics-controls hidden">
+            <div class="live-lyrics-toolbar">
+              <span id="lyrics-counter-badge" class="lyrics-counter-badge">Estrofe 1 / 1</span>
+              <button id="btn-lyrics-clear-text" class="btn btn-secondary btn-sm" title="Ocultar apenas o texto e manter o fundo (C)">
+                <i data-lucide="eye-off"></i>
+                <span>Ocultar Texto (C)</span>
+              </button>
+            </div>
+
+            <div id="lyrics-slides-grid" class="lyrics-slides-grid"></div>
+
+            <div class="live-lyrics-nav">
+              <button id="btn-lyrics-prev" class="btn btn-secondary btn-sm">
+                <i data-lucide="chevron-up"></i>
+                <span>Estrofe Ant. (↑)</span>
+              </button>
+              <button id="btn-lyrics-next" class="btn btn-primary btn-sm">
+                <span>Próx. Estrofe (↓)</span>
+                <i data-lucide="chevron-down"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cronômetro do Bloco / Sermão -->
+          <div class="live-timer-card">
+            <div class="live-timer-top">
+              <span class="live-timer-label">Cronômetro do Momento</span>
+              <span id="live-timer-display" class="live-timer-display">35:00</span>
+            </div>
+            <div class="live-timer-actions">
+              <button id="btn-timer-toggle" class="btn btn-secondary btn-sm">
+                <i data-lucide="play"></i>
+                <span>Iniciar</span>
+              </button>
+              <button id="btn-timer-reset" class="btn btn-ghost btn-sm">
+                Resetar
+              </button>
+            </div>
+          </div>
+
+          <!-- Navegação Anterior / Próximo -->
+          <div class="live-nav-row">
+            <button id="btn-live-prev" class="btn btn-secondary">
+              <i data-lucide="chevron-left"></i>
+              <span>Anterior</span>
+            </button>
+            <button id="btn-live-next" class="btn btn-primary">
+              <span>Próximo Bloco</span>
+              <i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="live-shortcuts-hint">
+            Atalhos: <strong>←/→</strong> Blocos • <strong>↑/↓</strong> Estrofes • <strong>Espaço</strong> Play/Próx. • <strong>B</strong> Preta • <strong>D</strong> Descanso
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL: MODELOS DE CULTO -->
+  <div id="templates-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="templates-modal-title">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <i data-lucide="folder-open"></i>
+          <h2 id="templates-modal-title">Modelos de Culto</h2>
+        </div>
+        <button id="btn-close-templates" class="icon-btn" title="Fechar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="template-save-box">
+          <div class="template-save-title">Salvar programação atual como modelo</div>
+          <div class="template-save-form">
+            <input type="text" id="template-name-input" class="form-input" placeholder="Ex: Culto Divino — Primeiro Sábado" />
+            <select id="template-type-select" class="form-select">
+              <option value="Culto Divino">Culto Divino</option>
+              <option value="Culto de Quarta">Culto de Quarta</option>
+              <option value="Culto Jovem">Culto Jovem</option>
+              <option value="Escola Sabatina">Escola Sabatina</option>
+              <option value="Programa Especial">Programa Especial</option>
+            </select>
+            <button id="btn-save-template" class="btn btn-primary">
+              <i data-lucide="save"></i>
+              <span>Salvar Modelo</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="templates-filter-bar" class="templates-filter-bar">
+          <button class="filter-chip active" data-filter-type="all">Todos</button>
+          <button class="filter-chip" data-filter-type="Culto Divino">Culto Divino</button>
+          <button class="filter-chip" data-filter-type="Culto de Quarta">Culto de Quarta</button>
+          <button class="filter-chip" data-filter-type="Culto Jovem">Culto Jovem</button>
+          <button class="filter-chip" data-filter-type="Escola Sabatina">Escola Sabatina</button>
+          <button class="filter-chip" data-filter-type="Programa Especial">Programa Especial</button>
+        </div>
+
+        <div id="templates-list" class="templates-list"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-new-blank-schedule" class="btn btn-ghost">
+          <i data-lucide="plus"></i>
+          <span>Nova Programação em Branco</span>
+        </button>
+        <span class="form-hint">Os modelos ficam salvos neste navegador. Use Exportar/Importar para levar entre PCs.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR TELA DE DESCANSO -->
+  <div id="idle-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog" style="max-width: 540px;">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <i data-lucide="tv"></i>
+          <h2>Configurar Tela de Descanso</h2>
+        </div>
+        <button id="btn-close-idle-modal" class="icon-btn" title="Fechar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Título Principal (deixe vazio para só exibir imagem/logo)</label>
+          <input type="text" id="idle-heading" class="form-input" placeholder="Ex: Sejam Bem-vindos" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subtítulo</label>
+          <input type="text" id="idle-subheading" class="form-input" placeholder="Ex: Culto começa em breve" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Texto Inferior / Versículo (Opcional)</label>
+          <textarea id="idle-body-text" class="form-textarea" style="min-height: 60px;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tipo de Fundo</label>
+          <div id="idle-bg-type-group" class="segmented-control cols-2">
+            <button type="button" class="segmented-btn" data-idle-bg="solid">Cor Sólida</button>
+            <button type="button" class="segmented-btn" data-idle-bg="gradient">Gradiente</button>
+            <button type="button" class="segmented-btn" data-idle-bg="imageUrl">Imagem URL</button>
+            <button type="button" class="segmented-btn" data-idle-bg="imageUpload">Enviar do PC</button>
+          </div>
+        </div>
+
+        <div id="idle-color-wrap" class="form-group hidden">
+          <label class="form-label">Cor de Fundo</label>
+          <input type="color" id="idle-bg-color" value="#000000" />
+        </div>
+
+        <div id="idle-gradient-wrap" class="form-group hidden">
+          <label class="form-label">Gradiente</label>
+          <div class="gradient-presets">
+            <button type="button" class="gradient-swatch" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%)" data-idle-gradient="linear-gradient(135deg, #0f172a 0%, #1e293b 100%)"></button>
+            <button type="button" class="gradient-swatch" style="background: linear-gradient(135deg, #0c1445 0%, #1d4ed8 100%)" data-idle-gradient="linear-gradient(135deg, #0c1445 0%, #1d4ed8 100%)"></button>
+            <button type="button" class="gradient-swatch" style="background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%)" data-idle-gradient="linear-gradient(135deg, #064e3b 0%, #0f766e 100%)"></button>
+            <button type="button" class="gradient-swatch" style="background: #000000" data-idle-gradient="#000000"></button>
+          </div>
+        </div>
+
+        <div id="idle-url-wrap" class="form-group hidden">
+          <label class="form-label">Link da Imagem (URL)</label>
+          <input type="text" id="idle-bg-url" class="form-input" placeholder="https://..." />
+        </div>
+
+        <div id="idle-upload-wrap" class="form-group hidden">
+          <label class="form-label">Logo / Imagem de Descanso do PC</label>
+          <input type="file" id="idle-upload-input" accept="image/*" class="hidden" />
+          <div class="upload-box">
+            <img id="idle-upload-thumb" class="upload-preview-thumb hidden" alt="Descanso" />
+            <div class="upload-actions-row">
+              <button type="button" id="btn-idle-choose-img" class="btn btn-secondary btn-sm">
+                <i data-lucide="upload"></i>
+                <span>Escolher Imagem</span>
+              </button>
+              <button type="button" id="btn-idle-clear-img" class="btn btn-ghost-danger btn-sm hidden">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="idle-overlay-wrap" class="form-group hidden">
+          <label class="form-label">
+            <span>Escurecimento (Overlay)</span>
+            <span id="idle-overlay-label">45%</span>
+          </label>
+          <input type="range" id="idle-overlay-range" class="range-input" min="0" max="85" value="45" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="form-hint">Exibida antes do culto e quando clicar em "Descanso".</span>
+        <button id="btn-save-idle" class="btn btn-primary">Salvar Tela de Descanso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container de notificações toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Bibliotecas CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Scripts da Aplicação -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
