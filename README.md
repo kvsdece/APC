@@ -117,8 +117,7 @@ APC/
 │   ├── projector.js       # Motor de projeção, transições A/B, YouTube API e <video> local
 │   ├── storage.js         # Persistência em IndexedDB, modelos, compressão de imagem e JSON
 │   └── sync.js            # Canal BroadcastChannel, formatação de tempo e parser de letras
-└── media/
-    └── LEIA-ME.txt        # Pasta onde os vídeos locais enviados ficam armazenados
+└── media/                 # Criada automaticamente pelo server.ps1 para vídeos locais
 ```
 
 ---

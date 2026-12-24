@@ -140,6 +140,7 @@ function applySlideLayerBackground(style = {}) {
     dom.slideLayer.style.background = backgroundCss;
     dom.slideLayer.style.backgroundSize = 'cover';
     dom.slideLayer.style.backgroundPosition = 'center';
+    dom.slideLayer.style.backgroundRepeat = 'no-repeat';
     projState.lastSlideBgCss = backgroundCss;
   }
 
@@ -400,7 +401,10 @@ async function loadLocalVideoBlock(block) {
       dom.localVideo.load();
     }
     showOnlyLayer('blackout');
-    sync.post('LOCAL_VIDEO_ERROR', { message: 'Este bloco ainda não possui um arquivo de vídeo.' });
+    sync.post('LOCAL_VIDEO_ERROR', {
+      fileUrl: projState.currentLocalVideoUrl,
+      message: 'Este bloco ainda não possui um arquivo de vídeo.'
+    });
     return;
   }
 
@@ -440,6 +444,7 @@ async function loadLocalVideoBlock(block) {
     } catch (err) {
       console.warn('O navegador impediu a reprodução automática do vídeo local:', err);
       sync.post('LOCAL_VIDEO_ERROR', {
+        fileUrl: projState.currentLocalVideoUrl,
         message: 'Clique em "Ativar Áudio e Tela Cheia" na janela do Projetor para liberar o vídeo.'
       });
     }
@@ -462,6 +467,7 @@ function handleLocalVideoCommand({ action, value }) {
       video.play()?.catch((err) => {
         console.warn('Erro ao iniciar vídeo local:', err);
         sync.post('LOCAL_VIDEO_ERROR', {
+          fileUrl: projState.currentLocalVideoUrl,
           message: 'Não foi possível reproduzir o vídeo. Clique em "Ativar Áudio e Tela Cheia" no Projetor.'
         });
       });
@@ -515,6 +521,7 @@ function handleLocalVideoCommand({ action, value }) {
 dom.localVideo.addEventListener('error', () => {
   if (projState.currentMode === 'local_video') {
     sync.post('LOCAL_VIDEO_ERROR', {
+      fileUrl: projState.currentLocalVideoUrl,
       message: 'Não foi possível carregar este vídeo local. Verifique se o arquivo está na pasta media e em formato compatível (MP4/WebM).'
     });
     emitLocalVideoStatus();
@@ -609,7 +616,7 @@ function ensureYouTubePlayer() {
         } else if (code === 2) {
           message = 'Link ou ID do YouTube inválido.';
         }
-        sync.post('YT_ERROR', { code, message });
+        sync.post('YT_ERROR', { videoId: projState.currentVideoId, code, message });
       }
     }
   });
@@ -622,7 +629,8 @@ function loadYouTubeBlock(block) {
 
   if (!block.videoId) {
     projState.pendingVideo = null;
-    sync.post('YT_ERROR', { code: 2, message: 'Este bloco não possui um link do YouTube válido.' });
+    projState.currentVideoId = '';
+    sync.post('YT_ERROR', { videoId: '', code: 2, message: 'Este bloco não possui um link do YouTube válido.' });
     return;
   }
 

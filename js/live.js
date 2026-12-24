@@ -128,6 +128,7 @@ export function createLiveController({
   };
 
   let heartbeatTimer = null;
+  let lastProjectorPongAt = 0;
   let seekResetTimer = null;
 
   const sync = createSyncChannel((msg) => {
@@ -138,6 +139,7 @@ export function createLiveController({
       liveState.projectorConnected = true;
       liveState.projectorAudioUnlocked = Boolean(payload.audioUnlocked);
       liveState.projectorFullscreen = Boolean(payload.isFullscreen);
+      lastProjectorPongAt = Date.now();
 
       if (type === 'PROJECTOR_HELLO' || wasDisconnected) {
         pushCurrentScreenToProjector();
@@ -147,9 +149,12 @@ export function createLiveController({
       liveState.projectorConnected = false;
       liveState.projectorAudioUnlocked = false;
       liveState.projectorFullscreen = false;
+      lastProjectorPongAt = 0;
       updateProjectorIndicators();
     } else if (type === 'YT_STATUS') {
-      if (liveState.screenMode !== 'block' || getLiveBlock()?.kind !== 'youtube') return;
+      const liveBlock = getLiveBlock();
+      if (liveState.screenMode !== 'block' || liveBlock?.kind !== 'youtube') return;
+      if (payload.videoId && liveBlock.videoId && payload.videoId !== liveBlock.videoId) return;
       liveState.media.kind = 'youtube';
       liveState.media.stateName = payload.stateName || 'unstarted';
       liveState.media.currentTime = payload.currentTime || 0;
@@ -161,12 +166,16 @@ export function createLiveController({
       }
       updateMediaControlsUI();
     } else if (type === 'YT_ERROR') {
-      if (liveState.screenMode !== 'block' || getLiveBlock()?.kind !== 'youtube') return;
+      const liveBlock = getLiveBlock();
+      if (liveState.screenMode !== 'block' || liveBlock?.kind !== 'youtube') return;
+      if (payload.videoId && liveBlock.videoId && payload.videoId !== liveBlock.videoId) return;
       liveState.media.errorMsg = payload.message || 'Erro no vídeo do YouTube.';
       showToast(liveState.media.errorMsg);
       updateMediaControlsUI();
     } else if (type === 'LOCAL_VIDEO_STATUS') {
-      if (liveState.screenMode !== 'block' || getLiveBlock()?.kind !== 'local_video') return;
+      const liveBlock = getLiveBlock();
+      if (liveState.screenMode !== 'block' || liveBlock?.kind !== 'local_video') return;
+      if (payload.fileUrl && liveBlock.fileUrl && payload.fileUrl !== liveBlock.fileUrl) return;
       liveState.media.kind = 'local_video';
       liveState.media.stateName = payload.stateName || 'unstarted';
       liveState.media.currentTime = payload.currentTime || 0;
@@ -178,7 +187,9 @@ export function createLiveController({
       }
       updateMediaControlsUI();
     } else if (type === 'LOCAL_VIDEO_ERROR') {
-      if (liveState.screenMode !== 'block' || getLiveBlock()?.kind !== 'local_video') return;
+      const liveBlock = getLiveBlock();
+      if (liveState.screenMode !== 'block' || liveBlock?.kind !== 'local_video') return;
+      if (payload.fileUrl && liveBlock.fileUrl && payload.fileUrl !== liveBlock.fileUrl) return;
       liveState.media.errorMsg = payload.message || 'Erro ao reproduzir vídeo local.';
       showToast(liveState.media.errorMsg);
       updateMediaControlsUI();
@@ -495,6 +506,7 @@ export function createLiveController({
       slideEl.style.background = backgroundCss;
       slideEl.style.backgroundSize = 'cover';
       slideEl.style.backgroundPosition = 'center';
+      slideEl.style.backgroundRepeat = 'no-repeat';
       slideEl.style.textAlign = ['left', 'center', 'right'].includes(s.textAlign) ? s.textAlign : 'center';
       slideEl.style.color = s.textColor || '#ffffff';
     }
@@ -640,6 +652,7 @@ export function createLiveController({
       slideEl.style.background = backgroundCss;
       slideEl.style.backgroundSize = 'cover';
       slideEl.style.backgroundPosition = 'center';
+      slideEl.style.backgroundRepeat = 'no-repeat';
       slideEl.style.textAlign = ['left', 'center', 'right'].includes(s.textAlign) ? s.textAlign : 'center';
       slideEl.style.color = s.textColor || '#ffffff';
     }
@@ -925,8 +938,11 @@ export function createLiveController({
     // Atalhos de teclado no Modo Ao Vivo
     document.addEventListener('keydown', (e) => {
       if (!liveState.isLiveMode) return;
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
+      const activeEl = document.activeElement;
+      const tag = activeEl?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || activeEl?.isContentEditable) return;
 
       const liveKind = getLiveBlock()?.kind;
 
@@ -973,15 +989,23 @@ export function createLiveController({
     updateProjectorIndicators();
     renderTimerUI();
 
-    // Ping periódico para detectar se o Monitor 2 ainda está ativo
+    // Ping periódico para detectar se o Monitor 2 ainda está ativo (mesmo após F5 no Monitor 1)
     sync.post('PING');
     heartbeatTimer = setInterval(() => {
-      if (liveState.projectorWindow && liveState.projectorWindow.closed && liveState.projectorConnected) {
+      sync.post('PING');
+      if (!liveState.projectorConnected) return;
+
+      const windowClosed = Boolean(liveState.projectorWindow && liveState.projectorWindow.closed);
+      const timedOut = lastProjectorPongAt > 0 && (Date.now() - lastProjectorPongAt) > 6000;
+
+      if (windowClosed || timedOut) {
         liveState.projectorConnected = false;
         liveState.projectorAudioUnlocked = false;
+        liveState.projectorFullscreen = false;
+        lastProjectorPongAt = 0;
         updateProjectorIndicators();
       }
-    }, 1500);
+    }, 2000);
   }
 
   return {

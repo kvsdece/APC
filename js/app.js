@@ -544,6 +544,7 @@ function renderPreview() {
       slideEl.style.background = backgroundCss;
       slideEl.style.backgroundSize = 'cover';
       slideEl.style.backgroundPosition = 'center';
+      slideEl.style.backgroundRepeat = 'no-repeat';
       slideEl.style.textAlign = ['left', 'center', 'right'].includes(s.textAlign) ? s.textAlign : 'center';
       slideEl.style.color = s.textColor || '#ffffff';
     }
@@ -575,6 +576,7 @@ function renderPreview() {
     slideEl.style.background = backgroundCss;
     slideEl.style.backgroundSize = 'cover';
     slideEl.style.backgroundPosition = 'center';
+    slideEl.style.backgroundRepeat = 'no-repeat';
     slideEl.style.textAlign = ['left', 'center', 'right'].includes(s.textAlign) ? s.textAlign : 'center';
     slideEl.style.color = s.textColor || '#ffffff';
   }
