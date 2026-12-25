@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CultoBuilder — Construtor e operador de programação de culto com projeção em segundo monitor." />
+  <meta name="theme-color" content="#0b0d10" />
   <title>CultoBuilder — Construtor de Programação</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23df3b64'/%3E%3Cpath d='M16 7l2.2 5.8L24 15l-5.8 2.2L16 23l-2.2-5.8L8 15l5.8-2.2z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./css/theme.css" />
   <link rel="stylesheet" href="./css/builder.css" />
 </head>
@@ -13,13 +16,13 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand">
-          <span class="brand-badge">
+          <span class="brand-badge" aria-hidden="true">
             <i data-lucide="sparkles"></i>
           </span>
-          <span class="brand-name">CultoBuilder</span>
+          <h1 class="brand-name">CultoBuilder</h1>
         </div>
 
-        <div class="divider-v"></div>
+        <div class="divider-v" aria-hidden="true"></div>
 
         <div class="schedule-meta-inputs">
           <input
@@ -29,8 +32,9 @@
             value="Culto de Sábado"
             placeholder="Nome da programação..."
             title="Nome da programação"
+            aria-label="Nome da programação"
           />
-          <select id="schedule-type" class="meta-select" title="Tipo de culto">
+          <select id="schedule-type" class="meta-select" title="Tipo de culto" aria-label="Tipo de culto">
             <option value="Culto Divino">Culto Divino</option>
             <option value="Culto de Quarta">Culto de Quarta</option>
             <option value="Culto Jovem">Culto Jovem</option>
@@ -40,37 +44,39 @@
         </div>
 
         <div class="time-pill" title="Horário de início do culto">
-          <i data-lucide="clock"></i>
-          <span>Início:</span>
-          <input type="time" id="schedule-start-time" value="09:00" />
-          <span class="time-arrow">→</span>
+          <i data-lucide="clock" aria-hidden="true"></i>
+          <span class="time-label-text">Início:</span>
+          <input type="time" id="schedule-start-time" value="09:00" aria-label="Horário de início do culto" />
+          <span class="time-arrow" aria-hidden="true">→</span>
           <span class="time-end-label">Fim: <strong id="schedule-end-time">09:00</strong></span>
         </div>
 
-        <span id="autosave-status" class="autosave-pill" title="Salvamento automático no navegador">
+        <span id="autosave-status" class="autosave-pill" title="Salvamento automático no navegador" aria-live="polite">
           <i data-lucide="check-circle-2"></i>
           <span>Salvo</span>
         </span>
       </div>
 
       <div class="topbar-right">
-        <button id="btn-open-templates" class="btn btn-ghost" title="Salvar ou carregar modelos por tipo de culto">
-          <i data-lucide="folder-open"></i>
-          <span>Modelos</span>
-        </button>
-        <button id="btn-import-json" class="btn btn-ghost" title="Importar arquivo JSON">
-          <i data-lucide="upload"></i>
-          <span>Importar</span>
-        </button>
-        <button id="btn-export-json" class="btn btn-ghost" title="Exportar programação JSON">
-          <i data-lucide="download"></i>
-          <span>Exportar</span>
-        </button>
+        <div class="topbar-file-group" role="group" aria-label="Modelos e arquivos">
+          <button id="btn-open-templates" class="btn btn-ghost" title="Salvar ou carregar modelos por tipo de culto">
+            <i data-lucide="folder-open"></i>
+            <span>Modelos</span>
+          </button>
+          <button id="btn-import-json" class="btn btn-ghost" title="Importar arquivo JSON">
+            <i data-lucide="upload"></i>
+            <span>Importar</span>
+          </button>
+          <button id="btn-export-json" class="btn btn-ghost" title="Exportar programação JSON">
+            <i data-lucide="download"></i>
+            <span>Exportar</span>
+          </button>
+        </div>
         <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" />
 
-        <div class="divider-v"></div>
+        <div class="divider-v" aria-hidden="true"></div>
 
-        <span id="projector-status-pill" class="projector-status-pill">
+        <span id="projector-status-pill" class="projector-status-pill" aria-live="polite">
           <span class="status-dot"></span>
           <span>Projetor Fechado</span>
         </span>
@@ -360,8 +366,12 @@
             </button>
           </div>
 
-          <div class="live-shortcuts-hint">
-            Atalhos: <strong>←/→</strong> Blocos • <strong>↑/↓</strong> Estrofes • <strong>Espaço</strong> Play/Próx. • <strong>B</strong> Preta • <strong>D</strong> Descanso
+          <div class="live-shortcuts-hint" aria-label="Atalhos de teclado do modo ao vivo">
+            <span class="shortcut-item"><kbd>←</kbd><kbd>→</kbd> Blocos</span>
+            <span class="shortcut-item"><kbd>↑</kbd><kbd>↓</kbd> Estrofes</span>
+            <span class="shortcut-item"><kbd>Espaço</kbd> Play/Próx.</span>
+            <span class="shortcut-item"><kbd>B</kbd> Preta</span>
+            <span class="shortcut-item"><kbd>D</kbd> Descanso</span>
           </div>
         </div>
       </aside>

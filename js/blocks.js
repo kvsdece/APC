@@ -12,7 +12,7 @@ export const GRADIENT_PRESETS = [
 ];
 
 export const TRANSITION_TYPES = [
-  { value: 'fade', label: 'Crossfade (Suave)' },
+  { value: 'fade', label: 'Crossfade' },
   { value: 'slide-up', label: 'Deslizar de Baixo' },
   { value: 'slide-left', label: 'Deslizar Lateral' },
   { value: 'zoom', label: 'Zoom Suave' },
